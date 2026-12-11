@@ -1,0 +1,6 @@
+{
+  "name": "问数 Agent 架构调研图谱",
+  "description": "多项目问数 Agent 数据处理链路、多表加工计算、超大表 Schema 裁剪与外置沙箱体系的可视化交互调研平台。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
