@@ -9,11 +9,11 @@ export function SandboxArchitecture() {
   const active = SANDBOX_MODELS.find((s) => s.id === selectedId) ?? SANDBOX_MODELS[0];
 
   return (
-    <section id="sandbox" className="scroll-mt-20 border-y border-slate-200 bg-white">
+    <section id="sandbox" className="scroll-mt-20 bg-slate-50">
       <div className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">
-            <p className="text-xs font-medium text-sky-700">04. 外置沙箱与安全隔离边界</p>
+            <p className="text-xs font-medium text-sky-700">05. 外置沙箱与安全隔离边界</p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl [text-wrap:balance]">
               外置代码沙箱如何隔离执行风险与生产数仓压力？
             </h2>
@@ -71,7 +71,7 @@ export function SandboxArchitecture() {
         </div>
 
         {/* Security Boundary Flowchart SVG */}
-        <div className="mt-6 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 p-5">
+        <div className="mt-6 overflow-x-auto rounded-xl border border-slate-200 bg-white p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-semibold text-slate-800">
               隔离数据流拓扑：{active.name}

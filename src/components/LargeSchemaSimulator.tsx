@@ -61,10 +61,11 @@ export function LargeSchemaSimulator() {
   const isMidRisk = metrics.rawTables >= 50 && metrics.rawTables < 300;
 
   return (
-    <section id="largeschema" className="scroll-mt-20 mx-auto max-w-[1280px] px-4 py-14 sm:px-6 lg:px-8">
+    <section id="largeschema" className="scroll-mt-20 border-y border-slate-200 bg-white">
+      <div className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-xs font-medium text-sky-700">03. 表数量特别大时的应对架构</p>
+          <p className="text-xs font-medium text-sky-700">04. 表数量特别大时的应对架构</p>
           <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl [text-wrap:balance]">
             千张级表规模下的六层 Schema Linking 裁剪漏斗
           </h2>
@@ -208,6 +209,7 @@ export function LargeSchemaSimulator() {
             ))}
           </div>
         </div>
+      </div>
       </div>
     </section>
   );

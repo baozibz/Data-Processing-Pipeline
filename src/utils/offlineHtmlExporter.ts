@@ -5,6 +5,7 @@ import {
   SANDBOX_MODELS,
   SurveyedProject,
 } from '../data/researchData';
+import { FRAMEWORK_DEEP_DIVES } from '../data/frameworkDeepDive';
 
 export interface EmbeddedOfflineImages {
   hero?: string;
@@ -38,6 +39,7 @@ export function generateInteractiveOfflineHtml(
     multiTablePatterns: MULTI_TABLE_PATTERNS,
     sandboxModels: SANDBOX_MODELS,
     projects,
+    deepDives: FRAMEWORK_DEEP_DIVES,
   });
 
   const heroMedia = images.hero
@@ -297,9 +299,27 @@ export function generateInteractiveOfflineHtml(
     @keyframes flowPulse { 0% { stroke-dashoffset: 24; } 100% { stroke-dashoffset: 0; } }
     .svg-flow { stroke-dasharray: 6 6; animation: flowPulse 1.1s linear infinite; }
 
+    /* Deep Dive */
+    .dd-tabs {
+      margin-top: 24px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px;
+      background: var(--surface-muted); border: 1px solid var(--border); border-radius: 12px; padding: 6px;
+    }
+    .dd-tab {
+      text-align: left; background: transparent; border: 1px solid transparent; border-radius: 8px;
+      padding: 8px 10px; cursor: pointer; font-family: inherit; color: var(--text-secondary); min-width: 0;
+    }
+    .dd-tab:hover { background: rgba(255,255,255,0.6); color: var(--text); }
+    .dd-tab.active { background: #fff; border-color: var(--border); color: var(--text); box-shadow: 0 1px 2px rgba(15,23,42,0.05); }
+    .dd-grid-75 { margin-top: 20px; display: grid; grid-template-columns: 7fr 5fr; gap: 20px; align-items: stretch; }
+    .dd-grid-75 > * { min-width: 0; }
+    .dd-mod-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .dd-mod-grid > * { min-width: 0; }
+    .dd-mod-card { border: 1px solid var(--border); background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+
     @media (max-width: 960px) {
-      .hero-grid, .two-col-66, .two-col-57, .detail-grid { grid-template-columns: 1fr; }
+      .hero-grid, .two-col-66, .two-col-57, .detail-grid, .dd-grid-75 { grid-template-columns: 1fr; }
       .route-tabs, .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .dd-tabs { grid-template-columns: repeat(4, 1fr); }
       .layer-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 768px) {
@@ -308,7 +328,8 @@ export function generateInteractiveOfflineHtml(
       .nav-mobile { display: flex; }
     }
     @media (max-width: 640px) {
-      .route-tabs, .kpi-strip, .sub-kv { grid-template-columns: 1fr; }
+      .route-tabs, .kpi-strip, .sub-kv, .dd-mod-grid { grid-template-columns: 1fr; }
+      .dd-tabs { grid-template-columns: repeat(2, 1fr); }
     }
     @media print {
       header { position: static; }
@@ -321,20 +342,22 @@ export function generateInteractiveOfflineHtml(
     <div class="nav-inner">
       <a href="#top" class="brand">问数 Agent 架构图谱</a>
       <nav class="nav-links" aria-label="离线报告导航">
-        <button type="button" class="nav-link active" data-nav="pipeline">全链路流程</button>
+        <button type="button" class="nav-link active" data-nav="matrix">项目对比</button>
+        <button type="button" class="nav-link" data-nav="pipeline">全链路流程</button>
         <button type="button" class="nav-link" data-nav="multitable">多表加工</button>
         <button type="button" class="nav-link" data-nav="largeschema">超大表裁剪</button>
         <button type="button" class="nav-link" data-nav="sandbox">外置沙箱</button>
-        <button type="button" class="nav-link" data-nav="matrix">项目对比</button>
+        <button type="button" class="nav-link" data-nav="deepdive">源码拆解</button>
       </nav>
       <button type="button" class="nav-action" id="print-btn">打印 / 存为 PDF</button>
     </div>
     <nav class="nav-mobile" aria-label="移动端导航">
-      <button type="button" class="nav-mobile-btn active" data-nav="pipeline">全链路流程</button>
+      <button type="button" class="nav-mobile-btn active" data-nav="matrix">项目对比</button>
+      <button type="button" class="nav-mobile-btn" data-nav="pipeline">全链路流程</button>
       <button type="button" class="nav-mobile-btn" data-nav="multitable">多表加工</button>
       <button type="button" class="nav-mobile-btn" data-nav="largeschema">超大表裁剪</button>
       <button type="button" class="nav-mobile-btn" data-nav="sandbox">外置沙箱</button>
-      <button type="button" class="nav-mobile-btn" data-nav="matrix">项目对比</button>
+      <button type="button" class="nav-mobile-btn" data-nav="deepdive">源码拆解</button>
     </nav>
   </header>
 
@@ -368,12 +391,31 @@ export function generateInteractiveOfflineHtml(
       </div>
     </section>
 
-    <!-- 01. Pipeline Explorer -->
-    <section id="pipeline" class="band">
+    <!-- 01. Project Matrix -->
+    <section id="matrix" class="band">
       <div class="container">
         <div class="sec-head">
           <div>
-            <p class="kicker">01. 全链路数据处理流水线</p>
+            <p class="kicker">01. 调研项目全景横评矩阵</p>
+            <h2>8 个主流问数 Agent 核心能力与选型对比</h2>
+          </div>
+          <div class="search-wrap">
+            <input id="matrix-search" type="text" class="search-input" placeholder="搜索 DuckDB、E2B、M-Schema..." aria-label="搜索项目或关键词" />
+            <button id="matrix-clear" type="button" class="search-clear" aria-label="清空搜索" style="display:none;">✕</button>
+          </div>
+        </div>
+
+        <div class="btn-group" id="matrix-filters" style="margin-top:16px;"></div>
+        <div class="table-wrap" id="matrix-table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- 02. Pipeline Explorer -->
+    <section id="pipeline" class="band band-white">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <p class="kicker">02. 全链路数据处理流水线</p>
             <h2>四大技术路线的数据流向与核心控制点</h2>
             <p class="sec-desc">切换不同问数 Agent 架构路线并点击流程图中的任意节点，查看该阶段如何完成 Schema 过滤、多表关联约束、代码生成与异常自愈。</p>
           </div>
@@ -398,12 +440,12 @@ export function generateInteractiveOfflineHtml(
       </div>
     </section>
 
-    <!-- 02. Multi-Table Lab -->
-    <section id="multitable" class="band band-white">
+    <!-- 03. Multi-Table Lab -->
+    <section id="multitable" class="band">
       <div class="container">
         <div class="two-col-66">
           <div>
-            <p class="kicker">02. 多张表加工与关联计算机制</p>
+            <p class="kicker">03. 多张表加工与关联计算机制</p>
             <h2>如何防止多表 JOIN 幻觉与指标扇形膨胀（Fan Trap）？</h2>
             <p class="sec-desc">多表问数最大的难点并非“生成 JOIN 关键词”，而是主表（如订单）与明细表（如退货明细）在 1:N 关联后直接 SUM() 会导致金额翻倍。成熟项目主要通过以下四种工程模式解决多表加工计算。</p>
           </div>
@@ -415,12 +457,12 @@ export function generateInteractiveOfflineHtml(
       </div>
     </section>
 
-    <!-- 03. Large Schema Simulator -->
-    <section id="largeschema" class="band">
+    <!-- 04. Large Schema Simulator -->
+    <section id="largeschema" class="band band-white">
       <div class="container">
         <div class="sec-head">
           <div>
-            <p class="kicker">03. 表数量特别大时的应对架构</p>
+            <p class="kicker">04. 表数量特别大时的应对架构</p>
             <h2>千张级表规模下的六层 Schema Linking 裁剪漏斗</h2>
             <p class="sec-desc">拖动库表规模滑块，观察 XiYan-SQL、JoyDataAgent (TableRAG) 与 Databricks Genie 如何将数百上千张表逐级压缩为几千 Token 以内的高精度上下文。</p>
           </div>
@@ -461,12 +503,12 @@ export function generateInteractiveOfflineHtml(
       </div>
     </section>
 
-    <!-- 04. Sandbox Architecture -->
-    <section id="sandbox" class="band band-white">
+    <!-- 05. Sandbox Architecture -->
+    <section id="sandbox" class="band">
       <div class="container">
         <div class="two-col-66">
           <div>
-            <p class="kicker">04. 外置沙箱与安全隔离边界</p>
+            <p class="kicker">05. 外置沙箱与安全隔离边界</p>
             <h2>外置代码沙箱如何隔离执行风险与生产数仓压力？</h2>
             <p class="sec-desc">当 Agent 具备自主写 Python 清洗、多表混算和绘图能力时，直接跑在宿主机存在任意代码执行与拖库风险。业界按能力边界分化出四类隔离方案，其中「<strong>E2B / Docker 外置沙箱 + 内嵌 DuckDB</strong>」正成为复杂分析 Agent 的主流最佳实践。</p>
           </div>
@@ -474,27 +516,58 @@ export function generateInteractiveOfflineHtml(
         </div>
 
         <div class="seg-tabs" id="sandbox-tabs"></div>
-        <div class="card" style="background:var(--bg);" id="sandbox-svg-box"></div>
+        <div class="card" style="background:#fff;" id="sandbox-svg-box"></div>
         <div class="two-col-57" id="sandbox-details"></div>
       </div>
     </section>
 
-    <!-- 05. Project Matrix -->
-    <section id="matrix" class="band">
+    <!-- 06. Framework Source Deep Dive -->
+    <section id="deepdive" class="band band-white">
       <div class="container">
         <div class="sec-head">
           <div>
-            <p class="kicker">05. 调研项目全景横评矩阵</p>
-            <h2>8 个主流问数 Agent 核心能力与选型对比</h2>
+            <p class="kicker">06. 源码级内部机制与流程图拆解</p>
+            <h2>8 大框架源码调用链、数据结构流转与三线执行图谱</h2>
+            <p class="sec-desc">切换任意开源问数框架，点击源码流程图中的核心类/算子节点，查看真实包路径、输入输出数据结构、闭环纠错分支、伪代码实现，以及大表裁剪/多表关联/外置沙箱的三线内部架构图。</p>
           </div>
-          <div class="search-wrap">
-            <input id="matrix-search" type="text" class="search-input" placeholder="搜索 DuckDB、E2B、M-Schema..." aria-label="搜索项目或关键词" />
-            <button id="matrix-clear" type="button" class="search-clear" aria-label="清空搜索" style="display:none;">✕</button>
+          <div class="btn-group">
+            <button type="button" class="btn-sm" id="dd-prev">← 上一节点</button>
+            <button type="button" class="btn-sm dark" id="dd-next">下一节点 →</button>
           </div>
         </div>
 
-        <div class="btn-group" id="matrix-filters" style="margin-top:16px;"></div>
-        <div class="table-wrap" id="matrix-table-wrap"></div>
+        <div class="dd-tabs" id="dd-tabs"></div>
+
+        <div class="card" style="background:var(--bg);">
+          <div class="card-head" style="border-color:var(--border);align-items:flex-start;gap:16px;">
+            <div style="flex:1;min-width:260px;">
+              <h3 id="dd-title" style="margin:0;font-size:18px;"></h3>
+              <p id="dd-summary" style="font-size:13px;color:var(--text-secondary);margin:6px 0 0;"></p>
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);text-align:right;max-width:360px;">
+              <div id="dd-repo" class="tabular" style="font-weight:600;color:#334155;"></div>
+              <div id="dd-stack" class="tabular" style="margin-top:3px;"></div>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:8px;">
+              <span>核心源码执行流与异常自愈闭环（点击任意模块节点下钻源码实现）</span>
+              <span id="dd-node-counter" class="tabular" style="color:var(--text-muted);"></span>
+            </div>
+            <div class="svg-wrap" id="dd-flow-svg" style="margin-top:0;background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;"></div>
+          </div>
+
+          <div class="dd-grid-75" id="dd-inspector"></div>
+
+          <div class="card" style="margin-top:20px;padding:16px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:10px;">
+              <strong id="dd-lane-title" style="font-size:12px;"></strong>
+              <span style="font-size:11px;color:var(--text-muted);">对比三大核心工程难题在源码中的真实流水线分段</span>
+            </div>
+            <div class="svg-wrap" id="dd-lane-svg" style="margin-top:0;"></div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -518,7 +591,9 @@ export function generateInteractiveOfflineHtml(
       tableCount: 600,
       sandboxId: DATA.sandboxModels[0].id,
       matrixCategory: 'all',
-      matrixQuery: ''
+      matrixQuery: '',
+      deepDiveId: DATA.deepDives[0].id,
+      deepDiveNodeIdx: 0
     };
 
     function esc(s) {
@@ -541,9 +616,9 @@ export function generateInteractiveOfflineHtml(
     document.getElementById('print-btn').addEventListener('click', function() { window.print(); });
 
     window.addEventListener('scroll', function() {
-      var ids = ['pipeline', 'multitable', 'largeschema', 'sandbox', 'matrix'];
+      var ids = ['matrix', 'pipeline', 'multitable', 'largeschema', 'sandbox', 'deepdive'];
       var mid = window.scrollY + 180;
-      var active = 'pipeline';
+      var active = 'matrix';
       for (var i = ids.length - 1; i >= 0; i--) {
         var el = document.getElementById(ids[i]);
         if (el && el.offsetTop <= mid) { active = ids[i]; break; }
@@ -947,11 +1022,150 @@ export function generateInteractiveOfflineHtml(
       renderMatrix();
     });
 
+    // --- 06. Framework Source Deep Dive ---
+    function renderDeepDive() {
+      var spec = DATA.deepDives.find(function(f) { return f.id === state.deepDiveId; }) || DATA.deepDives[0];
+      var idx = Math.min(state.deepDiveNodeIdx, spec.flowNodes.length - 1);
+      var node = spec.flowNodes[idx] || spec.flowNodes[0];
+
+      document.getElementById('dd-tabs').innerHTML = DATA.deepDives.map(function(fw) {
+        return '<button type="button" class="dd-tab ' + (fw.id === spec.id ? 'active' : '') + '" data-dd="' + esc(fw.id) + '">' +
+          '<div style="font-size:11px;font-weight:700;color:var(--sky-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(fw.shortName) + '</div>' +
+          '<div style="font-size:11px;color:var(--text-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(fw.patternBadge) + '</div>' +
+        '</button>';
+      }).join('');
+
+      document.querySelectorAll('[data-dd]').forEach(function(b) {
+        b.addEventListener('click', function() {
+          state.deepDiveId = b.getAttribute('data-dd');
+          state.deepDiveNodeIdx = 0;
+          renderDeepDive();
+        });
+      });
+
+      document.getElementById('dd-title').textContent = spec.name;
+      document.getElementById('dd-summary').textContent = spec.summary;
+      document.getElementById('dd-repo').textContent = spec.repo;
+      document.getElementById('dd-stack').textContent = spec.techStack;
+      document.getElementById('dd-node-counter').textContent = 'Node ' + node.order + ' / 0' + spec.flowNodes.length;
+
+      var fromX = 20 + Math.max(0, Number(spec.feedbackFromOrder) - 1) * 224 + 92;
+      var toX = 20 + Math.max(0, Number(spec.feedbackToOrder) - 1) * 224 + 92;
+      var midFb = Math.min(fromX, toX) + Math.abs(fromX - toX) / 2;
+
+      var flowSvgNodes = spec.flowNodes.map(function(n, nIdx) {
+        var x = 20 + nIdx * 224, y = 52, w = 184, h = 100;
+        var isSel = nIdx === idx;
+        var isPass = nIdx <= idx;
+        var gapMidX = x + w + 20;
+        var edge = nIdx < spec.flowNodes.length - 1
+          ? '<line x1="' + (x + w) + '" y1="' + (y + h / 2) + '" x2="' + (x + 220) + '" y2="' + (y + h / 2) + '" stroke="' + (isPass ? '#0284c7' : '#cbd5e1') + '" stroke-width="1.75" class="' + (isPass ? 'svg-flow' : '') + '" marker-end="url(#' + (isPass ? 'dd-a' : 'dd-m') + ')"/>' +
+            '<line x1="' + gapMidX + '" y1="28" x2="' + gapMidX + '" y2="' + (y + h / 2 - 2) + '" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2 2"/>' +
+            '<text x="' + gapMidX + '" y="20" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="600">' + esc(n.edgeLabel) + '</text>'
+          : '';
+        var pkg = n.packagePath.length > 26 ? n.packagePath.slice(0, 25) + '…' : n.packagePath;
+        var outLbl = n.dataOut.length > 22 ? n.dataOut.slice(0, 21) + '…' : n.dataOut;
+        return edge +
+          '<g class="dd-node" data-dd-idx="' + nIdx + '" style="cursor:pointer" role="button" tabindex="0">' +
+            '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + (isSel ? '#0284c7' : isPass ? '#f0f9ff' : '#ffffff') + '" stroke="' + (isSel ? '#0369a1' : isPass ? '#38bdf8' : '#cbd5e1') + '" stroke-width="' + (isSel ? '2' : '1.25') + '"/>' +
+            '<text x="' + (x + 12) + '" y="' + (y + 22) + '" fill="' + (isSel ? '#bae6fd' : '#0284c7') + '" font-size="10.5" font-weight="700" font-family="monospace">NODE ' + esc(n.order) + '</text>' +
+            '<text x="' + (x + 12) + '" y="' + (y + 44) + '" fill="' + (isSel ? '#ffffff' : '#0f172a') + '" font-size="13" font-weight="700">' + esc(n.moduleName) + '</text>' +
+            '<text x="' + (x + 12) + '" y="' + (y + 64) + '" fill="' + (isSel ? '#e0f2fe' : '#64748b') + '" font-size="10" font-family="monospace">' + esc(pkg) + '</text>' +
+            '<text x="' + (x + 12) + '" y="' + (y + 84) + '" fill="' + (isSel ? '#f0f9ff' : '#475569') + '" font-size="10" font-weight="500">输出: ' + esc(outLbl) + '</text>' +
+          '</g>';
+      }).join('');
+
+      document.getElementById('dd-flow-svg').innerHTML =
+        '<svg viewBox="0 0 1120 238" style="width:100%;min-width:880px;user-select:none">' +
+          '<defs>' +
+            '<marker id="dd-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/></marker>' +
+            '<marker id="dd-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>' +
+            '<marker id="dd-fb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/></marker>' +
+          '</defs>' +
+          '<path d="M ' + fromX + ' 152 L ' + fromX + ' 192 L ' + toX + ' 192 L ' + toX + ' 156" fill="none" stroke="#d97706" stroke-width="1.75" stroke-dasharray="5 4" marker-end="url(#dd-fb)"/>' +
+          '<rect x="' + (midFb - 210) + '" y="179" width="420" height="24" rx="6" fill="#fffbeb" stroke="#fde68a"/>' +
+          '<text x="' + midFb + '" y="195" text-anchor="middle" fill="#92400e" font-size="11" font-weight="600">' + esc(spec.feedbackLoopLabel) + '</text>' +
+          flowSvgNodes +
+        '</svg>';
+
+      document.querySelectorAll('.dd-node').forEach(function(g) {
+        g.addEventListener('click', function() {
+          state.deepDiveNodeIdx = Number(g.getAttribute('data-dd-idx'));
+          renderDeepDive();
+        });
+      });
+
+      var modsHtml = spec.keyModules.map(function(m) {
+        return '<div class="dd-mod-card"><div class="tabular" style="font-size:11px;font-weight:600;color:var(--sky-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(m.path) + '</div><div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">' + esc(m.role) + '</div></div>';
+      }).join('');
+
+      document.getElementById('dd-inspector').innerHTML =
+        '<div class="card" style="margin-top:0;">' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--surface-muted);">' +
+            '<div><div class="tabular" style="font-size:12px;font-weight:600;color:var(--sky-dark);">NODE ' + esc(node.order) + ' · ' + esc(node.packagePath) + '</div><h4 style="margin:4px 0 0;font-size:18px;">' + esc(node.moduleName) + '</h4></div>' +
+            '<div class="tabular" style="font-size:12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:4px 10px;align-self:flex-start;">' + esc(node.dataIn) + ' → ' + esc(node.dataOut) + '</div>' +
+          '</div>' +
+          '<p style="font-size:14px;color:#334155;margin:14px 0 0;">' + esc(node.mechanism) + '</p>' +
+          '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--surface-muted);">' +
+            '<div style="font-size:12px;font-weight:600;">核心源码模块清单（' + esc(spec.shortName) + '）</div>' +
+            '<div class="dd-mod-grid">' + modsHtml + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="code-panel" style="display:flex;flex-direction:column;justify-content:space-between;">' +
+          '<div><div class="code-cap" style="display:flex;justify-content:space-between;"><span>节点源码级核心逻辑示意</span><span class="tabular" style="color:#94a3b8;">' + esc(node.id) + '</span></div><pre class="codebox" style="padding:0;"><code>' + esc(node.codeSnippet) + '</code></pre></div>' +
+          '<div style="border-top:1px solid #1e293b;padding-top:10px;margin-top:14px;font-size:11px;color:#94a3b8;">数据结构契约：' + esc(node.dataIn) + ' → ' + esc(node.dataOut) + '</div>' +
+        '</div>';
+
+      document.getElementById('dd-lane-title').textContent = '内部三线专项处理流程图（' + spec.shortName + '：超大表裁剪 × 多表计算 × 外置隔离）';
+      var lanes = [
+        { y: 12, label: '超大表裁剪线', sub: 'Large Schema', steps: spec.threeLaneFlow.largeSchemaSteps, fill: '#f0f9ff', stroke: '#7dd3fc', text: '#0369a1', marker: 'ls-s', ac: '#0284c7' },
+        { y: 80, label: '多表计算线', sub: 'Multi-Table', steps: spec.threeLaneFlow.multiTableSteps, fill: '#ecfdf5', stroke: '#6ee7b7', text: '#065f46', marker: 'ls-e', ac: '#059669' },
+        { y: 148, label: '安全沙箱线', sub: 'Sandbox / Guard', steps: spec.threeLaneFlow.sandboxSteps, fill: '#f8fafc', stroke: '#cbd5e1', text: '#1e293b', marker: 'ls-n', ac: '#475569' }
+      ];
+      var laneRows = lanes.map(function(ln) {
+        var boxes = ln.steps.map(function(st, sIdx) {
+          var bx = 184 + sIdx * 304;
+          var pre = sIdx === 0 ? '<line x1="156" y1="' + (ln.y + 26) + '" x2="180" y2="' + (ln.y + 26) + '" stroke="' + ln.ac + '" stroke-width="1.5" marker-end="url(#' + ln.marker + ')"/>' : '';
+          var post = sIdx < 2 ? '<line x1="' + (bx + 268) + '" y1="' + (ln.y + 26) + '" x2="' + (bx + 300) + '" y2="' + (ln.y + 26) + '" stroke="' + ln.ac + '" stroke-width="1.5" marker-end="url(#' + ln.marker + ')"/>' : '';
+          return pre +
+            '<rect x="' + bx + '" y="' + ln.y + '" width="268" height="52" rx="8" fill="' + ln.fill + '" stroke="' + ln.stroke + '"/>' +
+            '<text x="' + (bx + 134) + '" y="' + (ln.y + 30) + '" text-anchor="middle" font-size="12" font-weight="600" fill="' + ln.text + '">' + esc(st) + '</text>' +
+            post;
+        }).join('');
+        return '<rect x="8" y="' + ln.y + '" width="148" height="52" rx="8" fill="#ffffff" stroke="' + ln.stroke + '"/>' +
+          '<text x="22" y="' + (ln.y + 23) + '" font-size="12" font-weight="700" fill="' + ln.text + '">' + ln.label + '</text>' +
+          '<text x="22" y="' + (ln.y + 40) + '" font-size="10" font-family="monospace" fill="#64748b">' + ln.sub + '</text>' +
+          boxes;
+      }).join('');
+
+      document.getElementById('dd-lane-svg').innerHTML =
+        '<svg viewBox="0 0 1080 216" style="width:100%;min-width:820px;user-select:none">' +
+          '<defs>' +
+            '<marker id="ls-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/></marker>' +
+            '<marker id="ls-e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/></marker>' +
+            '<marker id="ls-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker>' +
+          '</defs>' +
+          laneRows +
+        '</svg>';
+    }
+
+    document.getElementById('dd-prev').addEventListener('click', function() {
+      var spec = DATA.deepDives.find(function(f) { return f.id === state.deepDiveId; }) || DATA.deepDives[0];
+      state.deepDiveNodeIdx = (state.deepDiveNodeIdx - 1 + spec.flowNodes.length) % spec.flowNodes.length;
+      renderDeepDive();
+    });
+    document.getElementById('dd-next').addEventListener('click', function() {
+      var spec = DATA.deepDives.find(function(f) { return f.id === state.deepDiveId; }) || DATA.deepDives[0];
+      state.deepDiveNodeIdx = (state.deepDiveNodeIdx + 1) % spec.flowNodes.length;
+      renderDeepDive();
+    });
+
     renderPipeline();
     renderMultiTable();
     renderSchemaSim();
     renderSandbox();
     renderMatrix();
+    renderDeepDive();
   })();
   </script>
 </body>

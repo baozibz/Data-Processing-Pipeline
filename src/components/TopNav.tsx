@@ -1,6 +1,6 @@
 import { Download } from 'lucide-react';
 
-export type SectionId = 'pipeline' | 'multitable' | 'largeschema' | 'sandbox' | 'matrix';
+export type SectionId = 'pipeline' | 'multitable' | 'largeschema' | 'sandbox' | 'matrix' | 'deepdive';
 
 interface TopNavProps {
   activeSection: SectionId;
@@ -9,11 +9,12 @@ interface TopNavProps {
 }
 
 const NAV_ITEMS: { id: SectionId; label: string }[] = [
+  { id: 'matrix', label: '项目对比' },
   { id: 'pipeline', label: '全链路流程' },
   { id: 'multitable', label: '多表加工' },
   { id: 'largeschema', label: '超大表裁剪' },
   { id: 'sandbox', label: '外置沙箱' },
-  { id: 'matrix', label: '项目对比' },
+  { id: 'deepdive', label: '源码拆解' },
 ];
 
 export function TopNav({ activeSection, onNavigate, onExportHtml }: TopNavProps) {
@@ -72,7 +73,7 @@ export function TopNav({ activeSection, onNavigate, onExportHtml }: TopNavProps)
       {/* Mobile horizontal nav strip */}
       <nav
         aria-label="移动端导航"
-        className="flex md:hidden items-center justify-between gap-1 overflow-x-auto border-t border-slate-100 px-3 py-1.5"
+        className="flex md:hidden items-center justify-between gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-t border-slate-100 px-3 py-1.5"
       >
         {NAV_ITEMS.map((item) => {
           const isActive = activeSection === item.id;

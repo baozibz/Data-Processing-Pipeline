@@ -9,11 +9,11 @@ export function MultiTableLab() {
   const active = MULTI_TABLE_PATTERNS.find((p) => p.id === selectedId) ?? MULTI_TABLE_PATTERNS[0];
 
   return (
-    <section id="multitable" className="scroll-mt-20 border-y border-slate-200 bg-white">
+    <section id="multitable" className="scroll-mt-20 bg-slate-50">
       <div className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">
-            <p className="text-xs font-medium text-sky-700">02. 多张表加工与关联计算机制</p>
+            <p className="text-xs font-medium text-sky-700">03. 多张表加工与关联计算机制</p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl [text-wrap:balance]">
               如何防止多表 JOIN 幻觉与指标扇形膨胀（Fan Trap）？
             </h2>

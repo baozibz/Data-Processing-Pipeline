@@ -24,7 +24,7 @@ export function ProjectMatrix() {
     <section id="matrix" className="scroll-mt-20 mx-auto max-w-[1280px] px-4 py-14 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-xs font-medium text-sky-700">05. 调研项目全景横评矩阵</p>
+          <p className="text-xs font-medium text-sky-700">01. 调研项目全景横评矩阵</p>
           <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl [text-wrap:balance]">
             8 个主流问数 Agent 核心能力与选型对比
           </h2>

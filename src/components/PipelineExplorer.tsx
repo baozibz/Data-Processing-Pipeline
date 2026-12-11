@@ -31,10 +31,11 @@ export function PipelineExplorer() {
   };
 
   return (
-    <section id="pipeline" className="scroll-mt-20 mx-auto max-w-[1280px] px-4 py-14 sm:px-6 lg:px-8">
+    <section id="pipeline" className="scroll-mt-20 border-y border-slate-200 bg-white">
+      <div className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-xs font-medium text-sky-700">01. 全链路数据处理流水线</p>
+          <p className="text-xs font-medium text-sky-700">02. 全链路数据处理流水线</p>
           <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl [text-wrap:balance]">
             四大技术路线的数据流向与核心控制点
           </h2>
@@ -404,6 +405,7 @@ export function PipelineExplorer() {
             )}
           </div>
         </div>
+      </div>
       </div>
     </section>
   );

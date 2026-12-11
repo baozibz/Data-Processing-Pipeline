@@ -6,6 +6,7 @@ import { MultiTableLab } from './components/MultiTableLab';
 import { LargeSchemaSimulator } from './components/LargeSchemaSimulator';
 import { SandboxArchitecture } from './components/SandboxArchitecture';
 import { ProjectMatrix } from './components/ProjectMatrix';
+import { FrameworkDeepDive } from './components/FrameworkDeepDive';
 import {
   HERO_ILLUSTRATION,
   MULTITABLE_ILLUSTRATION,
@@ -31,11 +32,11 @@ async function fetchAsDataUrl(url: string): Promise<string | undefined> {
 }
 
 export default function App() {
-  const [activeSection, setActiveSection] = useState<SectionId>('pipeline');
+  const [activeSection, setActiveSection] = useState<SectionId>('matrix');
   const [exportSuccessMessage, setExportSuccessMessage] = useState<string>('');
 
   useEffect(() => {
-    const ids: SectionId[] = ['pipeline', 'multitable', 'largeschema', 'sandbox', 'matrix'];
+    const ids: SectionId[] = ['matrix', 'pipeline', 'multitable', 'largeschema', 'sandbox', 'deepdive'];
     const handleScroll = () => {
       const scrollMid = window.scrollY + 180;
       for (let i = ids.length - 1; i >= 0; i--) {
@@ -102,11 +103,12 @@ export default function App() {
 
       <main>
         <HeroSection onNavigate={handleNavigate} />
+        <ProjectMatrix />
         <PipelineExplorer />
         <MultiTableLab />
         <LargeSchemaSimulator />
         <SandboxArchitecture />
-        <ProjectMatrix />
+        <FrameworkDeepDive />
       </main>
 
       <footer className="border-t border-slate-200 bg-white">

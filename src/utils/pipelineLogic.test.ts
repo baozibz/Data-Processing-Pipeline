@@ -6,6 +6,7 @@ import {
   buildStandaloneHtmlReport,
 } from './pipelineLogic';
 import { SURVEYED_PROJECTS } from '../data/researchData';
+import { FRAMEWORK_DEEP_DIVES } from '../data/frameworkDeepDive';
 
 test('computeSchemaPruningFunnel compresses large schemas aggressively and bounds context tokens', () => {
   const small = computeSchemaPruningFunnel(12);
@@ -33,7 +34,21 @@ test('filterProjects filters accurately by category and keyword', () => {
   assert.equal(emptyMatches.length, 0);
 });
 
-test('buildStandaloneHtmlReport builds full-parity interactive offline HTML with all 5 modules and embedded images', () => {
+test('framework deep-dive dataset covers all 8 frameworks with complete flowcharts and 3-lane internals', () => {
+  assert.equal(FRAMEWORK_DEEP_DIVES.length, 8);
+  for (const fw of FRAMEWORK_DEEP_DIVES) {
+    assert.ok(fw.flowNodes.length >= 5, `${fw.id} should have >= 5 flowNodes`);
+    assert.equal(fw.threeLaneFlow.largeSchemaSteps.length, 3);
+    assert.equal(fw.threeLaneFlow.multiTableSteps.length, 3);
+    assert.equal(fw.threeLaneFlow.sandboxSteps.length, 3);
+    for (const node of fw.flowNodes) {
+      assert.ok(node.codeSnippet.trim().length > 10);
+      assert.ok(node.packagePath.trim().length > 0);
+    }
+  }
+});
+
+test('buildStandaloneHtmlReport builds full-parity interactive offline HTML with all 6 modules and embedded images', () => {
   const html = buildStandaloneHtmlReport(SURVEYED_PROJECTS, {
     hero: 'data:image/jpeg;base64,HERO_MOCK',
     multitable: 'data:image/jpeg;base64,MT_MOCK',
@@ -48,7 +63,9 @@ test('buildStandaloneHtmlReport builds full-parity interactive offline HTML with
   assert.ok(html.includes('id="largeschema"'));
   assert.ok(html.includes('id="sandbox"'));
   assert.ok(html.includes('id="matrix"'));
+  assert.ok(html.includes('id="deepdive"'));
   assert.ok(html.includes('offline-table-slider'));
   assert.ok(html.includes('data:image/jpeg;base64,HERO_MOCK'));
   assert.ok(html.includes('function renderPipeline()'));
+  assert.ok(html.includes('function renderDeepDive()'));
 });
